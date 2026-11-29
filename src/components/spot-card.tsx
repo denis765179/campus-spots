@@ -23,13 +23,14 @@ export function SpotCard({ spot }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderRadius: 12,
-    backgroundColor: "white",
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  padding: 16,
+  marginBottom: 12,
+  borderRadius: 12,
+  backgroundColor: "white",
+  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
   },
   emoji: {
     fontSize: 32,
