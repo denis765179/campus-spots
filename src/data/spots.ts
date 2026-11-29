@@ -1,4 +1,4 @@
-export type Category = "sight" | "food" | "park" | "museum" | "campus";
+export type Category = "sight" | "food" | "park" | "museum" | "campus" | "shop";
 
 export interface Spot {
   id: string;
@@ -15,6 +15,7 @@ export const CATEGORY_EMOJI: Record<Category, string> = {
   park: "🌳",
   museum: "🏛️",
   campus: "🎓",
+  shop: "🛍️",
 };
 
 export const SPOTS: Spot[] = [
@@ -74,4 +75,28 @@ export const SPOTS: Spot[] = [
     latitude: 50.0711,
     longitude: 19.9439,
   },
+  {
+    id: "lake",
+    name: "Zakrzówek lake",
+    category: "park",
+    description: "Coolest lake in Poland",
+    latitude: 50.0365,
+    longitude: 19.9095,
+  },
+  {
+    id: "galeria",
+    name: "Galeria Krakówska",
+    category: "shop",
+    description: "Big shopping mall",
+    latitude: 50.0679,
+    longitude: 19.9474,
+  },
+  {
+    id: "Mila",
+    name: "Mila Bar mleczny",
+    category: "food",
+    description: "Best food in Krákow",
+    latitude: 50.0640,
+    longitude: 19.9276,
+  }
 ];
