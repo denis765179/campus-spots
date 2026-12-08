@@ -10,6 +10,7 @@ export default function Index() {
   const [favourites, setFavourites] = useState<string[]>([]);
   const [category, setCategory] = useState<Category | null>(null);
   const [onlyFavourites, setOnlyFavourites] = useState(false);
+  const [ascending, setAscending] = useState(true);
 
   const query = search.trim().toLowerCase();
   const visibleSpots = SPOTS.filter(
@@ -17,6 +18,9 @@ export default function Index() {
       spot.name.toLowerCase().includes(query) &&
       (category === null || spot.category === category) &&
       (!onlyFavourites || favourites.includes(spot.id))
+  );
+  const sortedSpots = [...visibleSpots].sort((a, b) =>
+    ascending ? a.name.localeCompare(b.name, "pl") : b.name.localeCompare(a.name, "pl")
   );
 
   function toggleFavourite(id: string) {
@@ -63,11 +67,14 @@ export default function Index() {
         <Text style={styles.switchLabel}>Only favourites</Text>
         <Switch value={onlyFavourites} onValueChange={setOnlyFavourites} />
       </View>
+      <Pressable style={styles.sortButton} onPress={() => setAscending((current) => !current)}>
+        <Text style={styles.chipText}>{ascending ? "Sort: A to Z" : "Sort: Z to A"}</Text>
+      </Pressable>
       <Text style={styles.subtitle}>
         {visibleSpots.length} spots · {favourites.length} favourites
       </Text>
       <FlatList
-        data={visibleSpots}
+        data={sortedSpots}
         keyExtractor={(spot) => spot.id}
         renderItem={({ item }) => (
           <SpotCard
@@ -127,6 +134,15 @@ const styles = StyleSheet.create({
   },
   switchLabel: {
     fontSize: 16,
+  },
+  sortButton: {
+    alignSelf: "flex-start",
+    marginHorizontal: 16,
+    marginBottom: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: "white",
   },
   subtitle: {
     marginHorizontal: 16,
