@@ -7,7 +7,8 @@ export default function Index() {
   const [search, setSearch] = useState("");
   const [favourites, setFavourites] = useState<string[]>([]);
 
-  const visibleSpots = SPOTS.filter((spot) => spot.name.toLowerCase().includes(search.toLowerCase()));
+  const query = search.trim().toLowerCase();
+  const visibleSpots = SPOTS.filter((spot) => spot.name.toLowerCase().includes(query));
 
   function toggleFavourite(id: string) {
     setFavourites((current) =>
