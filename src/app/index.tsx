@@ -1,19 +1,29 @@
 import { SpotCard } from "@/components/spot-card";
-import { SPOTS } from "@/data/spots";
+import { Category, CATEGORY_EMOJI, SPOTS } from "@/data/spots";
 import { useState } from "react";
-import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+const CATEGORIES = Object.keys(CATEGORY_EMOJI) as Category[];
 
 export default function Index() {
   const [search, setSearch] = useState("");
   const [favourites, setFavourites] = useState<string[]>([]);
+  const [category, setCategory] = useState<Category | null>(null);
 
   const query = search.trim().toLowerCase();
-  const visibleSpots = SPOTS.filter((spot) => spot.name.toLowerCase().includes(query));
+  const visibleSpots = SPOTS.filter(
+    (spot) =>
+      spot.name.toLowerCase().includes(query) && (category === null || spot.category === category)
+  );
 
   function toggleFavourite(id: string) {
     setFavourites((current) =>
       current.includes(id) ? current.filter((f) => f !== id) : [...current, id]
     );
+  }
+
+  function toggleCategory(tapped: Category) {
+    setCategory((current) => (current === tapped ? null : tapped));
   }
 
   return (
@@ -26,6 +36,19 @@ export default function Index() {
         autoCorrect={false}
         clearButtonMode="while-editing"
       />
+      <View style={styles.chips}>
+        {CATEGORIES.map((item) => (
+          <Pressable
+            key={item}
+            style={[styles.chip, category === item && styles.chipActive]}
+            onPress={() => toggleCategory(item)}
+          >
+            <Text style={[styles.chipText, category === item && styles.chipTextActive]}>
+              {CATEGORY_EMOJI[item]} {item}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
       <Text style={styles.subtitle}>
         {visibleSpots.length} spots · {favourites.length} favourites
       </Text>
@@ -58,6 +81,28 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "white",
     fontSize: 16,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  chip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    backgroundColor: "white",
+  },
+  chipActive: {
+    backgroundColor: "#222",
+  },
+  chipText: {
+    color: "#222",
+  },
+  chipTextActive: {
+    color: "white",
   },
   subtitle: {
     marginHorizontal: 16,
