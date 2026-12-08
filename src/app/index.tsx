@@ -1,7 +1,7 @@
 import { SpotCard } from "@/components/spot-card";
 import { Category, CATEGORY_EMOJI, SPOTS } from "@/data/spots";
 import { useState } from "react";
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Switch, Text, TextInput, View } from "react-native";
 
 const CATEGORIES = Object.keys(CATEGORY_EMOJI) as Category[];
 
@@ -9,11 +9,14 @@ export default function Index() {
   const [search, setSearch] = useState("");
   const [favourites, setFavourites] = useState<string[]>([]);
   const [category, setCategory] = useState<Category | null>(null);
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
 
   const query = search.trim().toLowerCase();
   const visibleSpots = SPOTS.filter(
     (spot) =>
-      spot.name.toLowerCase().includes(query) && (category === null || spot.category === category)
+      spot.name.toLowerCase().includes(query) &&
+      (category === null || spot.category === category) &&
+      (!onlyFavourites || favourites.includes(spot.id))
   );
 
   function toggleFavourite(id: string) {
@@ -24,6 +27,13 @@ export default function Index() {
 
   function toggleCategory(tapped: Category) {
     setCategory((current) => (current === tapped ? null : tapped));
+  }
+
+  function getEmptyMessage() {
+    if (onlyFavourites && favourites.length === 0) return "No favourites yet.";
+    if (onlyFavourites) return "No favourites match your filters.";
+    if (query) return `No spots match “${search.trim()}”.`;
+    return "No spots in this category.";
   }
 
   return (
@@ -49,6 +59,10 @@ export default function Index() {
           </Pressable>
         ))}
       </View>
+      <View style={styles.switchRow}>
+        <Text style={styles.switchLabel}>Only favourites</Text>
+        <Switch value={onlyFavourites} onValueChange={setOnlyFavourites} />
+      </View>
       <Text style={styles.subtitle}>
         {visibleSpots.length} spots · {favourites.length} favourites
       </Text>
@@ -62,7 +76,7 @@ export default function Index() {
             onToggleFavourite={() => toggleFavourite(item.id)}
           />
         )}
-        ListEmptyComponent={<Text style={styles.empty}>No spots match “{search}”.</Text>}
+        ListEmptyComponent={<Text style={styles.empty}>{getEmptyMessage()}</Text>}
         contentContainerStyle={styles.list}
       />
     </View>
@@ -103,6 +117,16 @@ const styles = StyleSheet.create({
   },
   chipTextActive: {
     color: "white",
+  },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginHorizontal: 16,
+    marginBottom: 8,
+  },
+  switchLabel: {
+    fontSize: 16,
   },
   subtitle: {
     marginHorizontal: 16,
