@@ -1,12 +1,13 @@
 import { CATEGORY_EMOJI, Spot } from "@/data/spots";
-import { StyleSheet, Text, View } from "react-native";
-import { CategoryBadge } from "./category-badge";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 interface Props {
   spot: Spot;
+  isFavourite: boolean;
+  onToggleFavourite: () => void;
 }
 
-export function SpotCard({ spot }: Props) {
+export function SpotCard({ spot, isFavourite, onToggleFavourite }: Props) {
   return (
     <View style={styles.card}>
       <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
@@ -15,22 +16,23 @@ export function SpotCard({ spot }: Props) {
         <Text style={styles.description} numberOfLines={2}>
           {spot.description}
         </Text>
-        <CategoryBadge category={spot.category} />
       </View>
+      <Pressable onPress={onToggleFavourite} hitSlop={12} accessibilityLabel="Toggle favourite">
+        <Text style={styles.heart}>{isFavourite ? "♥" : "♡"}</Text>
+      </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
-  flexDirection: "row",
-  alignItems: "center",
-  gap: 12,
-  padding: 16,
-  marginBottom: 12,
-  borderRadius: 12,
-  backgroundColor: "white",
-  boxShadow: "0 4px 12px rgba(0, 0, 0, 0.12)",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderRadius: 12,
+    backgroundColor: "white",
   },
   emoji: {
     fontSize: 32,
@@ -45,5 +47,9 @@ const styles = StyleSheet.create({
   description: {
     marginTop: 2,
     color: "#666",
+  },
+  heart: {
+    fontSize: 26,
+    color: "#d0342c",
   },
 });

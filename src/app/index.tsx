@@ -1,49 +1,47 @@
 import { SpotCard } from "@/components/spot-card";
-import { Category, SPOTS, Spot } from "@/data/spots";
-import { ScrollView, StyleSheet, Text } from "react-native";
-
-const CATEGORIES: Category[] = ["sight", "food", "park", "museum", "campus", "shop"];
-
-const LABELS: Record<Category, [string, string]> = {
-  sight: ["sight", "sights"],
-  food: ["food", "foods"],
-  park: ["park", "parks"],
-  museum: ["museum", "museums"],
-  campus: ["campus", "campuses"],
-  shop: ["shop", "shops"],
-};
-
-function countByCategory(spots: Spot[]): Record<Category, number> {
-  const counts: Record<Category, number> = {
-    sight: 0,
-    food: 0,
-    park: 0,
-    museum: 0,
-    campus: 0,
-    shop: 0,
-  };
-  for (const spot of spots) {
-    counts[spot.category] += 1;
-  }
-  return counts;
-}
-
-function buildSummary(spots: Spot[]): string {
-  const counts = countByCategory(spots);
-  return CATEGORIES.filter((c) => counts[c] > 0)
-    .map((c) => `${counts[c]} ${counts[c] === 1 ? LABELS[c][0] : LABELS[c][1]}`)
-    .join(" · ");
-}
+import { SPOTS } from "@/data/spots";
+import { useState } from "react";
+import { FlatList, StyleSheet, Text, TextInput, View } from "react-native";
 
 export default function Index() {
+  const [search, setSearch] = useState("");
+  const [favourites, setFavourites] = useState<string[]>([]);
+
+  const visibleSpots = SPOTS.filter((spot) => spot.name.toLowerCase().includes(search.toLowerCase()));
+
+  function toggleFavourite(id: string) {
+    setFavourites((current) =>
+      current.includes(id) ? current.filter((f) => f !== id) : [...current, id]
+    );
+  }
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.subtitle}>{SPOTS.length} places worth visiting</Text>
-      <Text style={styles.summary}>{buildSummary(SPOTS)}</Text>
-      {SPOTS.map((spot) => (
-        <SpotCard key={spot.id} spot={spot} />
-      ))}
-    </ScrollView>
+    <View style={styles.screen}>
+      <TextInput
+        style={styles.search}
+        placeholder="Search spots…"
+        value={search}
+        onChangeText={setSearch}
+        autoCorrect={false}
+        clearButtonMode="while-editing"
+      />
+      <Text style={styles.subtitle}>
+        {visibleSpots.length} spots · {favourites.length} favourites
+      </Text>
+      <FlatList
+        data={visibleSpots}
+        keyExtractor={(spot) => spot.id}
+        renderItem={({ item }) => (
+          <SpotCard
+            spot={item}
+            isFavourite={favourites.includes(item.id)}
+            onToggleFavourite={() => toggleFavourite(item.id)}
+          />
+        )}
+        ListEmptyComponent={<Text style={styles.empty}>No spots match “{search}”.</Text>}
+        contentContainerStyle={styles.list}
+      />
+    </View>
   );
 }
 
@@ -52,16 +50,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#f6f6f4",
   },
-  content: {
-    padding: 16,
+  search: {
+    margin: 16,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: 10,
+    backgroundColor: "white",
+    fontSize: 16,
   },
   subtitle: {
-    marginBottom: 16,
+    marginHorizontal: 16,
+    marginBottom: 8,
     color: "#666",
   },
-  summary: {
-    marginBottom: 16,
-    fontSize: 16,
-    fontWeight: "600",
+  list: {
+    paddingHorizontal: 16,
+    paddingBottom: 32,
+  },
+  empty: {
+    marginTop: 32,
+    textAlign: "center",
+    color: "#666",
   },
 });
