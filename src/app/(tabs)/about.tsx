@@ -1,14 +1,24 @@
-import { StyleSheet, Text, View } from "react-native";
+import Constants from "expo-constants";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+
+const GITHUB_URL = "https://github.com/denis765179/campus-spots";
 
 export default function About() {
+  const version = Constants.expoConfig?.version ?? "unknown";
+
+  function openGitHub() {
+    Linking.openURL(GITHUB_URL);
+  }
+
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>About Campus Spots</Text>
-      <Text style={styles.text}>
-        A small guide to Kraków for students, built with React Native and Expo during the Mobile Application
-        Development course.
-      </Text>
-      <Text style={styles.text}>Made by: your name here</Text>
+      <Text style={styles.text}>Campus spots is an app designed to help the user find interesting places in Kraków</Text>
+      <Text style={styles.text}>Made by: Denis Andre Dryagin</Text>
+      <Text style={styles.text}>Version: {version}</Text>
+      <Pressable onPress={openGitHub}>
+        <Text style={styles.link}>View on GitHub</Text>
+      </Pressable>
     </View>
   );
 }
@@ -28,5 +38,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     marginBottom: 12,
+  },
+  link: {
+    fontSize: 16,
+    color: "#0a4a96",
+    fontWeight: "600",
+    marginTop: 4,
   },
 });

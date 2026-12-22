@@ -7,7 +7,7 @@ export default function SpotDetails() {
   const spot = getSpot(id);
 
   if (!spot) {
-    return <Text style={styles.missing}>This spot does not exist.</Text>;
+    return  <SafeAreaView><Text style={styles.missing}>This spot does not exist.</Text> </SafeAreaView>;
   }
 
   function openMap() {
