@@ -1,9 +1,10 @@
-import { CATEGORY_EMOJI, getSpot } from "@/data/spots";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { CATEGORY_EMOJI, getSpot, SPOTS } from "@/data/spots";
+import { RelativePathString, Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Linking, Pressable, SafeAreaView, ScrollView, Share, StyleSheet, Text } from "react-native";
 
 export default function SpotDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const spot = getSpot(id);
 
   if (!spot) {
@@ -27,6 +28,15 @@ export default function SpotDetails() {
     });
   }
 
+  function goToNextSpot() {
+    const currentIndex = SPOTS.findIndex((s) => s.id === id);
+    const nextSpot = SPOTS[(currentIndex + 1) % SPOTS.length];
+    router.replace({
+      pathname: "/spot/[id]" as RelativePathString,
+      params: { id: nextSpot.id },
+    });
+  }
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: spot.name }} />
@@ -40,6 +50,9 @@ export default function SpotDetails() {
         </Pressable>
         <Pressable style={styles.secondaryButton} onPress={shareSpot}>
           <Text style={styles.secondaryButtonText}>Share</Text>
+        </Pressable>
+        <Pressable style={styles.secondaryButton} onPress={goToNextSpot}>
+          <Text style={styles.secondaryButtonText}>Next spot</Text>
         </Pressable>
       </SafeAreaView>
     </ScrollView>
