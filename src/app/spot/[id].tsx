@@ -1,32 +1,46 @@
 import { CATEGORY_EMOJI, getSpot } from "@/data/spots";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Linking, Pressable, SafeAreaView, ScrollView, StyleSheet, Text } from "react-native";
+import { Linking, Pressable, SafeAreaView, ScrollView, Share, StyleSheet, Text } from "react-native";
 
 export default function SpotDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const spot = getSpot(id);
 
   if (!spot) {
-    return  <SafeAreaView><Text style={styles.missing}>This spot does not exist.</Text> </SafeAreaView>;
+    return (
+      <SafeAreaView>
+        <Text style={styles.missing}>This spot does not exist.</Text>
+      </SafeAreaView>
+    );
   }
 
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${spot.latitude},${spot.longitude}`;
+
   function openMap() {
+    Linking.openURL(mapsUrl);
+  }
+
+  async function shareSpot() {
     if (!spot) return;
-    Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${spot.latitude},${spot.longitude}`);
+    await Share.share({
+      message: `Let's meet at ${spot.name}! ${mapsUrl}`,
+    });
   }
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: spot.name }} />
       <SafeAreaView>
-
-      <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
-      <Text style={styles.name}>{spot.name}</Text>
-      <Text style={styles.category}>{spot.category}</Text>
-      <Text style={styles.description}>{spot.description}</Text>
-      <Pressable style={styles.button} onPress={openMap}>
-        <Text style={styles.buttonText}>Open in Maps</Text>
-      </Pressable>
+        <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
+        <Text style={styles.name}>{spot.name}</Text>
+        <Text style={styles.category}>{spot.category}</Text>
+        <Text style={styles.description}>{spot.description}</Text>
+        <Pressable style={styles.button} onPress={openMap}>
+          <Text style={styles.buttonText}>Open in Maps</Text>
+        </Pressable>
+        <Pressable style={styles.secondaryButton} onPress={shareSpot}>
+          <Text style={styles.secondaryButtonText}>Share</Text>
+        </Pressable>
       </SafeAreaView>
     </ScrollView>
   );
@@ -68,6 +82,19 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: "white",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  secondaryButton: {
+    marginTop: 12,
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#0a4a96",
+  },
+  secondaryButtonText: {
+    color: "#0a4a96",
     fontSize: 16,
     fontWeight: "600",
   },
