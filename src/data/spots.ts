@@ -100,3 +100,7 @@ export const SPOTS: Spot[] = [
     longitude: 19.9276,
   }
 ];
+
+export function getSpot(id: string): Spot | undefined {
+  return SPOTS.find((spot) => spot.id === id);
+}

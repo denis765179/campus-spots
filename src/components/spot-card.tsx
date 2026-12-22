@@ -1,4 +1,5 @@
 import { CATEGORY_EMOJI, Spot } from "@/data/spots";
+import { Link, RelativePathString } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 interface Props {
@@ -10,13 +11,17 @@ interface Props {
 export function SpotCard({ spot, isFavourite, onToggleFavourite }: Props) {
   return (
     <View style={styles.card}>
-      <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
-      <View style={styles.text}>
-        <Text style={styles.name}>{spot.name}</Text>
-        <Text style={styles.description} numberOfLines={2}>
-          {spot.description}
-        </Text>
-      </View>
+      <Link href={{pathname: "/spot/[id]" as RelativePathString, params: { id: spot.id } }} asChild>
+        <Pressable style={styles.main}>
+          <Text style={styles.emoji}>{CATEGORY_EMOJI[spot.category]}</Text>
+          <View style={styles.text}>
+            <Text style={styles.name}>{spot.name}</Text>
+            <Text style={styles.description} numberOfLines={2}>
+              {spot.description}
+            </Text>
+          </View>
+        </Pressable>
+      </Link>
       <Pressable onPress={onToggleFavourite} hitSlop={12} accessibilityLabel="Toggle favourite">
         <Text style={styles.heart}>{isFavourite ? "♥" : "♡"}</Text>
       </Pressable>
@@ -33,6 +38,12 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     borderRadius: 12,
     backgroundColor: "white",
+  },
+  main: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
   },
   emoji: {
     fontSize: 32,
